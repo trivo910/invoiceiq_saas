@@ -1,5 +1,9 @@
 # Changelog
 
+## Authentication view fix (2026-12-17)
+
+Reformatted the forgot-password Blade template to keep directives unambiguous and added a focused feature regression for the `/forgot-password` route. Cleared and rebuilt the compiled Blade view cache.
+
 ## Docker PHP 8.3 target (2026-10-30)
 
 Changed the local Docker PHP/Apache base image to PHP 8.3. The existing Composer requirement `^8.2` permits 8.3, and locked package PHP version constraints accept 8.3.0. Docker and PHP 8.3 runtime tests remain unavailable on this machine; rebuild and platform checks are documented in `DEPLOYMENT.md`.

@@ -22,6 +22,14 @@ class LaunchHardeningTest extends TestCase
         $this->get('/legal/impossible')->assertNotFound()->assertHeader('X-Content-Type-Options', 'nosniff')->assertHeader('X-Frame-Options', 'DENY');
     }
 
+    public function test_forgot_password_page_is_rendered(): void
+    {
+        $this->get(route('password.request'))
+            ->assertOk()
+            ->assertSee('Reset your password')
+            ->assertSee('Send reset link');
+    }
+
     public function test_authenticated_pages_send_security_headers_and_no_store(): void
     {
         [$tenant, $owner] = $this->workspace();

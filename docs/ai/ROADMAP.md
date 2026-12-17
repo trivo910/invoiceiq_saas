@@ -1,5 +1,7 @@
 # SaaS conversion roadmap
 
+- [x] Keep the forgot-password route rendering successfully with a focused Blade/feature regression.
+
 ## Local Docker development
 
 - [x] Add a PHP/Apache image and isolated MySQL/storage Compose setup with an optional scheduler and startup instructions.

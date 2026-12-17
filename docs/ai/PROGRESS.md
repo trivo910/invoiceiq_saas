@@ -26,6 +26,8 @@
 
 ## Completed
 
+- Fixed the forgot-password Blade template and cleared/rebuilt its compiled view cache; added route coverage for successful rendering.
+
 - Documented current schema/features and the SaaS conversion plan in Phase 0.
 - Added tenant/workspace and user-membership schema; backfilled existing business rows and users into one default tenant.
 - Added tenant context, middleware before route binding, and fail-closed tenant scopes for settings, customers, items, invoices, invoice items, and payments.
