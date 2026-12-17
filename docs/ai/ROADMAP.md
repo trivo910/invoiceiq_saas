@@ -1,6 +1,7 @@
 # SaaS conversion roadmap
 
 - [x] Keep the forgot-password route rendering successfully with a focused Blade/feature regression.
+- [x] Add super-admin password recovery with a separate broker and a link from `/forgot-password`.
 
 ## Local Docker development
 

@@ -9,5 +9,6 @@
         <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
         <button class="sa-button">Sign in</button>
     </form>
+    <p><a href="{{ route('superadmin.password.request') }}">Forgot password?</a></p>
 </section>
 @endsection

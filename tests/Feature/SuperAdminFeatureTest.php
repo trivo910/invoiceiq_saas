@@ -3,9 +3,10 @@
 namespace Tests\Feature;
 
 use App\Models\{AdminAuditLog, Announcement, Coupon, Plan, SuperAdmin, Tenant, TenantSubscription, User};
+use App\Notifications\SuperAdminResetPassword;
 use App\Services\{BillingService, SuperAdminService};
 use App\Support\TenantContext;
-use Illuminate\Support\Facades\{Auth, DB};
+use Illuminate\Support\Facades\{Auth, DB, Hash, Notification, Password};
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -63,6 +64,63 @@ class SuperAdminFeatureTest extends TestCase
         $admin->update(['is_active' => false]);
         $this->post(route('superadmin.authenticate'), ['email' => $admin->email, 'password' => 'platform-password'])->assertSessionHasErrors('email');
         $this->asAdmin($admin)->get(route('superadmin.dashboard'))->assertForbidden();
+    }
+
+    public function test_superadmin_password_reset_links_and_tokens_stay_separate_from_workspace_accounts(): void
+    {
+        Notification::fake();
+        config(['app.url' => 'https://invoiceiq.example.test/install']);
+        [, $user] = $this->workspace();
+        $admin = $this->admin($user->email);
+
+        $requestUrl = route('superadmin.password.request');
+        $this->get('/forgot-password')->assertOk()->assertSee($requestUrl);
+        $this->get(route('superadmin.login'))->assertOk()->assertSee($requestUrl);
+        $this->get($requestUrl)->assertOk()->assertSee(route('superadmin.password.email'));
+
+        $tenantToken = Password::broker('users')->createToken($user);
+        $this->post(route('superadmin.password.email'), ['email' => $admin->email])->assertRedirect($requestUrl);
+        Notification::assertSentToTimes($admin, SuperAdminResetPassword::class, 1);
+        $notification = Notification::sent($admin, SuperAdminResetPassword::class)->sole();
+        $resetPath = route('superadmin.password.reset', ['token' => $notification->token, 'email' => $admin->email], false);
+        $this->assertSame('https://invoiceiq.example.test/install'.$resetPath, $notification->toMail($admin)->actionUrl);
+        $this->get($resetPath)->assertOk()->assertHeader('Referrer-Policy', 'no-referrer')->assertSee(route('superadmin.password.update'));
+
+        $form = ['email' => $admin->email, 'password' => 'new-platform-password', 'password_confirmation' => 'new-platform-password'];
+        $this->post(route('superadmin.password.update'), $form + ['token' => $tenantToken])->assertSessionHasErrors('email');
+        $this->post(route('password.update'), $form + ['token' => $notification->token])->assertSessionHasErrors('email');
+        $this->post(route('superadmin.password.update'), $form + ['token' => $notification->token])->assertRedirect(route('superadmin.login'));
+        $this->post(route('superadmin.password.update'), $form + ['token' => $notification->token])->assertSessionHasErrors('email');
+
+        $this->assertDatabaseHas('admin_audit_logs', ['super_admin_id' => $admin->id, 'action' => 'password.reset']);
+        $this->assertTrue(Hash::check('tenant-password', $user->fresh()->password));
+        $this->assertTrue(Password::broker('users')->tokenExists($user, $tenantToken));
+        $this->assertGuest('superadmin');
+        $this->post(route('superadmin.authenticate'), ['email' => $admin->email, 'password' => 'platform-password'])->assertSessionHasErrors('email');
+        $this->post(route('superadmin.authenticate'), ['email' => $admin->email, 'password' => $form['password']])->assertRedirect(route('superadmin.dashboard'));
+        $this->assertAuthenticatedAs($admin, 'superadmin');
+    }
+
+    public function test_superadmin_password_reset_rejects_disabled_accounts_and_expired_tokens(): void
+    {
+        Notification::fake();
+        [, $user] = $this->workspace();
+        $admin = $this->admin();
+        $token = Password::broker('super_admins')->createToken($admin);
+        $admin->update(['is_active' => false]);
+
+        foreach ([$user->email, $admin->email, 'missing@example.test'] as $email) {
+            $this->post(route('superadmin.password.email'), ['email' => $email])
+                ->assertSessionHas('success', 'If an active platform account matches that email, a reset link will be sent.');
+        }
+        Notification::assertNothingSent();
+
+        $form = ['email' => $admin->email, 'token' => $token, 'password' => 'new-platform-password', 'password_confirmation' => 'new-platform-password'];
+        $this->post(route('superadmin.password.update'), $form)->assertSessionHasErrors('email');
+        $admin->update(['is_active' => true]);
+        $this->travel(61)->minutes();
+        $this->post(route('superadmin.password.update'), $form)->assertSessionHasErrors('email');
+        $this->assertTrue(Hash::check('platform-password', $admin->fresh()->password));
     }
 
     public function test_superadmin_login_is_rate_limited(): void

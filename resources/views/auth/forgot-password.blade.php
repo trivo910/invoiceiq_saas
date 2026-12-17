@@ -32,6 +32,7 @@
         <button class="btn btn-primary">Send reset link</button>
     </form>
     <p><a href="{{ route('login') }}">Back to sign in</a></p>
+    <p><a href="{{ route('superadmin.password.request') }}">Reset a super-admin password</a></p>
 </main>
 </body>
 </html>

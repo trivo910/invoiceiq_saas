@@ -1,11 +1,16 @@
 <?php
 
+use App\Http\Controllers\Auth\SuperAdminPasswordController;
 use App\Http\Controllers\SuperAdminController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('superadmin')->name('superadmin.')->controller(SuperAdminController::class)->group(function () {
     Route::get('login', 'login')->name('login');
     Route::post('login', 'authenticate')->middleware('throttle:5,1')->name('authenticate');
+    Route::get('forgot-password', [SuperAdminPasswordController::class, 'requestForm'])->name('password.request');
+    Route::post('forgot-password', [SuperAdminPasswordController::class, 'sendLink'])->middleware('throttle:5,1,superadmin-reset-link:')->name('password.email');
+    Route::get('reset-password/{token}', [SuperAdminPasswordController::class, 'resetForm'])->name('password.reset');
+    Route::post('reset-password', [SuperAdminPasswordController::class, 'reset'])->middleware('throttle:5,1,superadmin-reset-submit:')->name('password.update');
     Route::middleware('superadmin')->group(function () {
         Route::get('/', 'dashboard')->name('dashboard');
         Route::post('logout', 'logout')->name('logout');

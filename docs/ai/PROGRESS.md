@@ -26,6 +26,7 @@
 
 ## Completed
 
+- Added a dedicated super-admin password reset flow with isolated tokens. Applied the additive migration to local and test MySQL. The full MySQL suite passed (108 tests, 878 assertions), and the local reset form and both entry points returned HTTP 200. Real SMTP delivery remains unverified.
 - Fixed the forgot-password Blade template and cleared/rebuilt its compiled view cache; added route coverage for successful rendering.
 
 - Documented current schema/features and the SaaS conversion plan in Phase 0.

@@ -10,7 +10,9 @@ Create the initial account from a trusted terminal:
 php artisan superadmin:create
 ```
 
-The command prompts for name/email and a hidden password of at least 12 characters; account creation is audited. It does not change tenant user roles or accept passwords as command arguments. Disable an administrator with the `is_active` field through trusted maintenance access; every admin request rechecks that state. Platform password reset/MFA/account-management UI are not part of this phase.
+The command prompts for name/email and a hidden password of at least 12 characters; account creation is audited. It does not change tenant user roles or accept passwords as command arguments. Disable an administrator with the `is_active` field through trusted maintenance access; every admin request rechecks that state.
+
+Active platform administrators can recover access from `/superadmin/forgot-password` or the reset link on the sign-in screen. Recovery uses the application mailer and builds email links from `APP_URL`. The platform broker stores hashed tokens separately from workspace tokens, even when accounts share an email address. Links expire after 60 minutes and are consumed on success. Both POST routes are throttled, the request form uses a generic acknowledgement, and successful resets record `password.reset` in the platform audit log. A new password must have at least 12 characters.
 
 ## Dashboard and operations
 

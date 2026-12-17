@@ -1,5 +1,9 @@
 # Changelog
 
+## Super-admin password recovery (2026-12-17)
+
+Added `/superadmin/forgot-password` and a dedicated reset broker and token table for active platform accounts. Linked the form from the platform login and `/forgot-password`. Successful resets record a platform audit event.
+
 ## Authentication view fix (2026-12-17)
 
 Reformatted the forgot-password Blade template to keep directives unambiguous and added a focused feature regression for the `/forgot-password` route. Cleared and rebuilt the compiled Blade view cache.

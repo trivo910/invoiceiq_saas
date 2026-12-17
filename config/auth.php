@@ -24,6 +24,12 @@ return [
     ],
 
     'passwords' => [
+        'super_admins' => [
+            'provider' => 'super_admins',
+            'table'    => 'super_admin_password_reset_tokens',
+            'expire'   => 60,
+            'throttle' => 60,
+        ],
         'users' => [
             'provider' => 'users',
             'table'    => 'password_reset_tokens',

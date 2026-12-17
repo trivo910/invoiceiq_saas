@@ -65,6 +65,7 @@ Migration `2026_10_28_000001_create_superadmin_tables.php` adds platform-owned i
 | Table | Fields and relationships | Constraints |
 |---|---|---|
 | `super_admins` | name, unique email, hashed password, is_active, timestamps | Separate from tenant users; no default account |
+| `super_admin_password_reset_tokens` | email primary key, hashed token, created_at | Separate platform password broker; 60-minute expiry |
 | `admin_audit_logs` | nullable super_admin_id/tenant_id FKs, action, target_type/id, reason, JSON details, IP, created_at | Actor/tenant deletion sets FK null; action/time indexes; application append-only |
 | `coupons` | unique normalized code, percent/fixed_paise type, positive integer value, active flag, optional start/expiry, timestamps | Percent <=100 validated; catalog-only, no checkout redemption |
 | `announcements` | title, plain-text body, active flag, optional start/expiry, timestamps | Escaped and date-filtered at display |
